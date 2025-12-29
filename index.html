@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UPcredit</title>
+
+<style>
+*{box-sizing:border-box;font-family:Arial}
+body{
+margin:0;
+min-height:100vh;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+display:flex;
+align-items:center;
+justify-content:center;
+}
+.container{
+background:#fff;
+max-width:420px;
+width:100%;
+padding:30px;
+border-radius:12px;
+box-shadow:0 10px 25px rgba(0,0,0,.2);
+}
+.logo{text-align:center;margin-bottom:20px}
+.logo-circle{
+width:70px;height:70px;border-radius:50%;
+background:linear-gradient(135deg,#00c6ff,#0072ff);
+display:flex;align-items:center;justify-content:center;
+margin:0 auto 10px;color:#fff;font-size:28px;font-weight:bold
+}
+.field{margin-bottom:15px}
+.field label{display:block;font-size:14px;margin-bottom:5px}
+.field input,select{
+width:100%;padding:10px;border-radius:6px;
+border:1px solid #ccc;font-size:14px
+}
+button{
+width:100%;padding:12px;margin-top:10px;
+border:none;border-radius:6px;
+background:linear-gradient(135deg,#00c6ff,#0072ff);
+color:#fff;font-size:16px;font-weight:bold;cursor:pointer
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+<div class="logo">
+<div class="logo-circle">UP</div>
+<h1>UPcredit</h1>
+</div>
+
+<!-- ETAPA 1 -->
+<div id="step1">
+<form id="formDados">
+<div class="field">
+<label>Nome completo</label>
+<input type="text" id="nome" required>
+</div>
+
+<div class="field">
+<label>Data de nascimento</label>
+<input type="text" id="nascimento" placeholder="DD/MM/AAAA" maxlength="10" required>
+</div>
+
+<div class="field">
+<label>CPF</label>
+<input type="text" id="cpf" placeholder="000.000.000-00" maxlength="14" required>
+</div>
+
+<div class="field">
+<label>Nome da mãe</label>
+<input type="text" id="mae" required>
+</div>
+
+<button type="submit">Próximo</button>
+</form>
+</div>
+
+<!-- ETAPA 2 -->
+<div id="step2" style="display:none;">
+<h2 style="text-align:center">Crédito aprovado ✅</h2>
+<p style="text-align:center"><strong>R$ 2.500,00</strong></p>
+
+<div class="field">
+<label>Parcelas</label>
+<select id="parcelas">
+<option value="1">1x</option>
+<option value="2">2x</option>
+<option value="6">6x</option>
+</select>
+</div>
+
+<p id="valorParcela" style="text-align:center;font-weight:bold"></p>
+<button id="continuar">Continuar</button>
+</div>
+
+<!-- ETAPA 3 -->
+<div id="step3" style="display:none;">
+<h2 style="text-align:center">Liberação do crédito</h2>
+<p style="text-align:center">Taxa única</p>
+<p style="text-align:center;font-size:22px;font-weight:bold">R$ 64,00</p>
+<button id="finalizar">Finalizar liberação</button>
+</div>
+</div>
+
+<script>
+const form=document.getElementById('formDados');
+const step1=document.getElementById('step1');
+const step2=document.getElementById('step2');
+const step3=document.getElementById('step3');
+const parcelas=document.getElementById('parcelas');
+const valorParcela=document.getElementById('valorParcela');
+const continuar=document.getElementById('continuar');
+const finalizar=document.getElementById('finalizar');
+
+const nome=document.getElementById('nome');
+const nasc=document.getElementById('nascimento');
+const cpf=document.getElementById('cpf');
+const mae=document.getElementById('mae');
+
+const valorCredito=2500;
+
+function calcular(){
+valorParcela.innerText='Parcelas de R$ '+(valorCredito/parcelas.value).toFixed(2).replace('.',',');
+}
+
+form.onsubmit=e=>{
+e.preventDefault();
+if(cpf.value.length!==14||nasc.value.length!==10){
+alert('Preencha CPF e data corretamente');
+return;
+}
+step1.style.display='none';
+step2.style.display='block';
+calcular();
+};
+
+parcelas.onchange=calcular;
+
+continuar.onclick=()=>{
+step2.style.display='none';
+step3.style.display='block';
+};
+
+// CPF máscara
+cpf.oninput=()=>{
+let v=cpf.value.replace(/\D/g,'').slice(0,11);
+v=v.replace(/(\d{3})(\d)/,'$1.$2')
+     .replace(/(\d{3})(\d)/,'$1.$2')
+     .replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+cpf.value=v;
+};
+
+// DATA máscara
+nasc.oninput=()=>{
+let v=nasc.value.replace(/\D/g,'').slice(0,8);
+if(v.length>=5)v=v.replace(/(\d{2})(\d{2})(\d+)/,'$1/$2/$3');
+else if(v.length>=3)v=v.replace(/(\d{2})(\d+)/,'$1/$2');
+nasc.value=v;
+};
+
+// WhatsApp com dados
+finalizar.onclick=()=>{
+const msg=`Olá, quero finalizar meu crédito UPcredit.
+
+Nome: ${nome.value}
+Nascimento: ${nasc.value}
+CPF: ${cpf.value}
+Nome da mãe: ${mae.value}
+Parcelas: ${parcelas.value}x`;
+
+window.location.href='https://wa.me/5584996026814?text='+encodeURIComponent(msg);
+};
+</script>
+</body>
+</html>
